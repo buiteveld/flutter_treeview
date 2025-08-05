@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 
@@ -49,9 +48,9 @@ class Node<T> {
   const Node({
     required this.key,
     required this.label,
-    this.children: const [],
-    this.expanded: false,
-    this.parent: false,
+    this.children = const [],
+    this.expanded = false,
+    this.parent = false,
     this.icon,
     this.iconColor,
     this.selectedIconColor,
@@ -94,9 +93,7 @@ class Node<T> {
     // }
     if (map['children'] != null) {
       List<Map<String, dynamic>> _childrenMap = List.from(map['children']);
-      _children = _childrenMap
-          .map((Map<String, dynamic> child) => Node.fromMap(child))
-          .toList();
+      _children = _childrenMap.map((Map<String, dynamic> child) => Node.fromMap(child)).toList();
     }
     return Node<T>(
       key: '$_key',
@@ -149,8 +146,7 @@ class Node<T> {
       "label": label,
       "icon": icon == null ? null : icon!.codePoint,
       "iconColor": iconColor == null ? null : iconColor!.toString(),
-      "selectedIconColor":
-          selectedIconColor == null ? null : selectedIconColor!.toString(),
+      "selectedIconColor": selectedIconColor == null ? null : selectedIconColor!.toString(),
       "expanded": expanded,
       "parent": parent,
       "children": children.map((Node child) => child.asMap).toList(),
@@ -169,7 +165,7 @@ class Node<T> {
 
   @override
   int get hashCode {
-    return hashValues(
+    return Object.hash(
       key,
       label,
       icon,
