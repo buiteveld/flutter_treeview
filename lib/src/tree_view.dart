@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'models/node.dart';
+import 'tree_node.dart';
 import 'tree_view_controller.dart';
 import 'tree_view_theme.dart';
-import 'tree_node.dart';
-import 'models/node.dart';
 
 /// Defines the [TreeView] widget.
 ///
@@ -77,21 +77,20 @@ class TreeView extends InheritedWidget {
   final bool supportParentDoubleTap;
 
   TreeView({
-    Key? key,
+    super.key,
     required this.controller,
     this.onNodeTap,
     this.onNodeDoubleTap,
     this.physics,
     this.onExpansionChanged,
-    this.allowParentSelect: false,
-    this.supportParentDoubleTap: false,
-    this.shrinkWrap: false,
-    this.primary: true,
+    this.allowParentSelect = false,
+    this.supportParentDoubleTap = false,
+    this.shrinkWrap = false,
+    this.primary = true,
     this.nodeBuilder,
     TreeViewTheme? theme,
-  })  : this.theme = theme ?? const TreeViewTheme(),
+  })  : theme = theme ?? const TreeViewTheme(),
         super(
-          key: key,
           child: _TreeViewData(
             controller,
             shrinkWrap: shrinkWrap,
@@ -100,17 +99,16 @@ class TreeView extends InheritedWidget {
           ),
         );
 
-  static TreeView? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType(aspect: TreeView);
+  static TreeView? of(BuildContext context) => context.dependOnInheritedWidgetOfExactType(aspect: TreeView);
 
   @override
   bool updateShouldNotify(TreeView oldWidget) {
-    return oldWidget.controller.children != this.controller.children ||
-        oldWidget.onNodeTap != this.onNodeTap ||
-        oldWidget.onExpansionChanged != this.onExpansionChanged ||
-        oldWidget.theme != this.theme ||
-        oldWidget.supportParentDoubleTap != this.supportParentDoubleTap ||
-        oldWidget.allowParentSelect != this.allowParentSelect;
+    return oldWidget.controller.children != controller.children ||
+        oldWidget.onNodeTap != onNodeTap ||
+        oldWidget.onExpansionChanged != onExpansionChanged ||
+        oldWidget.theme != theme ||
+        oldWidget.supportParentDoubleTap != supportParentDoubleTap ||
+        oldWidget.allowParentSelect != allowParentSelect;
   }
 }
 
@@ -120,14 +118,13 @@ class _TreeViewData extends StatelessWidget {
   final bool? primary;
   final ScrollPhysics? physics;
 
-  const _TreeViewData(this._controller,
-      {this.shrinkWrap, this.primary, this.physics});
+  const _TreeViewData(this._controller, {this.shrinkWrap, this.primary, this.physics});
 
   @override
   Widget build(BuildContext context) {
-    ThemeData _parentTheme = Theme.of(context);
+    final ThemeData parentTheme = Theme.of(context);
     return Theme(
-      data: _parentTheme,
+      data: parentTheme,
       child: ListView(
         shrinkWrap: shrinkWrap!,
         primary: primary,

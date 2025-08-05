@@ -38,7 +38,7 @@ class TreeViewController {
   final String? selectedKey;
 
   TreeViewController({
-    this.children: const [],
+    this.children = const [],
     this.selectedKey,
   });
 
@@ -59,9 +59,9 @@ class TreeViewController {
   ///   controller = controller.loadJSON(json: jsonString);
   /// });
   /// ```
-  TreeViewController loadJSON<T>({String json: '[]'}) {
-    List jsonList = jsonDecode(json);
-    List<Map<String, dynamic>> list = List<Map<String, dynamic>>.from(jsonList);
+  TreeViewController loadJSON<T>({String json = '[]'}) {
+    final List jsonList = jsonDecode(json);
+    final List<Map<String, dynamic>> list = List<Map<String, dynamic>>.from(jsonList);
     return loadMap<T>(list: list);
   }
 
@@ -73,12 +73,11 @@ class TreeViewController {
   ///   controller = controller.loadMap(map: dataMap);
   /// });
   /// ```
-  TreeViewController loadMap<T>({List<Map<String, dynamic>> list: const []}) {
-    List<Node<T>> treeData =
-        list.map((Map<String, dynamic> item) => Node.fromMap<T>(item)).toList();
+  TreeViewController loadMap<T>({List<Map<String, dynamic>> list = const []}) {
+    final List<Node<T>> treeData = list.map((Map<String, dynamic> item) => Node.fromMap<T>(item)).toList();
     return TreeViewController(
       children: treeData,
-      selectedKey: this.selectedKey,
+      selectedKey: selectedKey,
     );
   }
 
@@ -99,13 +98,12 @@ class TreeViewController {
     Node<T> newNode, {
     Node? parent,
     int? index,
-    InsertMode mode: InsertMode.append,
+    InsertMode mode = InsertMode.append,
   }) {
-    List<Node> _data =
-        addNode<T>(key, newNode, parent: parent, mode: mode, index: index);
+    final List<Node> data = addNode<T>(key, newNode, parent: parent, mode: mode, index: index);
     return TreeViewController(
-      children: _data,
-      selectedKey: this.selectedKey,
+      children: data,
+      selectedKey: selectedKey,
     );
   }
 
@@ -122,10 +120,10 @@ class TreeViewController {
   /// });
   /// ```
   TreeViewController withUpdateNode<T>(String key, Node<T> newNode, {Node? parent}) {
-    List<Node> _data = updateNode<T>(key, newNode, parent: parent);
+    final List<Node> data = updateNode<T>(key, newNode, parent: parent);
     return TreeViewController(
-      children: _data,
-      selectedKey: this.selectedKey,
+      children: data,
+      selectedKey: selectedKey,
     );
   }
 
@@ -142,10 +140,10 @@ class TreeViewController {
   /// });
   /// ```
   TreeViewController withDeleteNode<T>(String key, {Node? parent}) {
-    List<Node> _data = deleteNode<T>(key, parent: parent);
+    final List<Node> data = deleteNode<T>(key, parent: parent);
     return TreeViewController(
-      children: _data,
-      selectedKey: this.selectedKey,
+      children: data,
+      selectedKey: selectedKey,
     );
   }
 
@@ -162,10 +160,10 @@ class TreeViewController {
   /// });
   /// ```
   TreeViewController withToggleNode<T>(String key, {Node? parent}) {
-    List<Node> _data = toggleNode<T>(key, parent: parent);
+    final List<Node> data = toggleNode<T>(key, parent: parent);
     return TreeViewController(
-      children: _data,
-      selectedKey: this.selectedKey,
+      children: data,
+      selectedKey: selectedKey,
     );
   }
 
@@ -182,10 +180,10 @@ class TreeViewController {
   /// });
   /// ```
   TreeViewController withExpandToNode(String key) {
-    List<Node> _data = expandToNode(key);
+    final List<Node> data = expandToNode(key);
     return TreeViewController(
-      children: _data,
-      selectedKey: this.selectedKey,
+      children: data,
+      selectedKey: selectedKey,
     );
   }
 
@@ -202,10 +200,10 @@ class TreeViewController {
   /// });
   /// ```
   TreeViewController withCollapseToNode(String key) {
-    List<Node> _data = collapseToNode(key);
+    final List<Node> data = collapseToNode(key);
     return TreeViewController(
-      children: _data,
-      selectedKey: this.selectedKey,
+      children: data,
+      selectedKey: selectedKey,
     );
   }
 
@@ -222,10 +220,10 @@ class TreeViewController {
   /// });
   /// ```
   TreeViewController withExpandAll({Node? parent}) {
-    List<Node> _data = expandAll(parent: parent);
+    final List<Node> data = expandAll(parent: parent);
     return TreeViewController(
-      children: _data,
-      selectedKey: this.selectedKey,
+      children: data,
+      selectedKey: selectedKey,
     );
   }
 
@@ -242,26 +240,26 @@ class TreeViewController {
   /// });
   /// ```
   TreeViewController withCollapseAll({Node? parent}) {
-    List<Node> _data = collapseAll(parent: parent);
+    final List<Node> data = collapseAll(parent: parent);
     return TreeViewController(
-      children: _data,
-      selectedKey: this.selectedKey,
+      children: data,
+      selectedKey: selectedKey,
     );
   }
 
   /// Gets the node that has a key value equal to the specified key.
   Node<T>? getNode<T>(String key, {Node? parent}) {
     Node<T>? _found;
-    List<Node> _children = parent == null ? this.children : parent.children;
-    Iterator iter = _children.iterator;
+    final List<Node> _children = parent == null ? children : parent.children;
+    final Iterator iter = _children.iterator;
     while (iter.moveNext()) {
-      Node child = iter.current;
+      final Node child = iter.current;
       if (child.key == key) {
         _found = child as Node<T>;
         break;
       } else {
         if (child.isParent) {
-          _found = this.getNode<T>(key, parent: child);
+          _found = getNode<T>(key, parent: child);
           if (_found != null) {
             break;
           }
@@ -273,15 +271,14 @@ class TreeViewController {
 
   /// Expands all node that are children of the parent node parameter. If no parent is passed, uses the root node as the parent.
   List<Node> expandAll({Node? parent}) {
-    List<Node> _children = [];
-    Iterator iter =
-        parent == null ? this.children.iterator : parent.children.iterator;
+    final List<Node> _children = [];
+    final Iterator iter = parent == null ? children.iterator : parent.children.iterator;
     while (iter.moveNext()) {
-      Node child = iter.current;
+      final Node child = iter.current;
       if (child.isParent) {
         _children.add(child.copyWith(
           expanded: true,
-          children: this.expandAll(parent: child),
+          children: expandAll(parent: child),
         ));
       } else {
         _children.add(child);
@@ -292,15 +289,14 @@ class TreeViewController {
 
   /// Collapses all node that are children of the parent node parameter. If no parent is passed, uses the root node as the parent.
   List<Node> collapseAll({Node? parent}) {
-    List<Node> _children = [];
-    Iterator iter =
-        parent == null ? this.children.iterator : parent.children.iterator;
+    final List<Node> _children = [];
+    final Iterator iter = parent == null ? children.iterator : parent.children.iterator;
     while (iter.moveNext()) {
-      Node child = iter.current;
+      final Node child = iter.current;
       if (child.isParent) {
         _children.add(child.copyWith(
           expanded: false,
-          children: this.collapseAll(parent: child),
+          children: collapseAll(parent: child),
         ));
       } else {
         _children.add(child);
@@ -312,16 +308,16 @@ class TreeViewController {
   /// Gets the parent of the node identified by specified key.
   Node<T>? getParent<T>(String key, {Node? parent}) {
     Node? _found;
-    List<Node> _children = parent == null ? this.children : parent.children;
-    Iterator iter = _children.iterator;
+    final List<Node> _children = parent == null ? children : parent.children;
+    final Iterator iter = _children.iterator;
     while (iter.moveNext()) {
-      Node child = iter.current;
+      final Node child = iter.current;
       if (child.key == key) {
         _found = parent ?? child;
         break;
       } else {
         if (child.isParent) {
-          _found = this.getParent<T>(key, parent: child);
+          _found = getParent<T>(key, parent: child);
           if (_found != null) {
             break;
           }
@@ -334,53 +330,53 @@ class TreeViewController {
   /// Expands a node and all of the node's ancestors so that the node is
   /// visible without the need to manually expand each node.
   List<Node> expandToNode(String key) {
-    List<String> _ancestors = [];
+    final List<String> _ancestors = [];
     String _currentKey = key;
 
     _ancestors.add(_currentKey);
 
-    Node? _parent = this.getParent(_currentKey);
+    Node? _parent = getParent(_currentKey);
     if (_parent != null) {
       while (_parent!.key != _currentKey) {
         _currentKey = _parent.key;
         _ancestors.add(_currentKey);
-        _parent = this.getParent(_currentKey);
+        _parent = getParent(_currentKey);
       }
       TreeViewController _this = this;
       _ancestors.forEach((String k) {
-        Node _node = _this.getNode(k)!;
-        Node _updated = _node.copyWith(expanded: true);
+        final Node _node = _this.getNode(k)!;
+        final Node _updated = _node.copyWith(expanded: true);
         _this = _this.withUpdateNode(k, _updated);
       });
       return _this.children;
     }
-    return this.children;
+    return children;
   }
 
   /// Collapses a node and all of the node's ancestors without the need to
   /// manually collapse each node.
   List<Node> collapseToNode(String key) {
-    List<String> _ancestors = [];
+    final List<String> _ancestors = [];
     String _currentKey = key;
 
     _ancestors.add(_currentKey);
 
-    Node? _parent = this.getParent(_currentKey);
+    Node? _parent = getParent(_currentKey);
     if (_parent != null) {
       while (_parent!.key != _currentKey) {
         _currentKey = _parent.key;
         _ancestors.add(_currentKey);
-        _parent = this.getParent(_currentKey);
+        _parent = getParent(_currentKey);
       }
       TreeViewController _this = this;
       _ancestors.forEach((String k) {
-        Node _node = _this.getNode(k)!;
-        Node _updated = _node.copyWith(expanded: false);
+        final Node _node = _this.getNode(k)!;
+        final Node _updated = _node.copyWith(expanded: false);
         _this = _this.withUpdateNode(k, _updated);
       });
       return _this.children;
     }
-    return this.children;
+    return children;
   }
 
   /// Adds a new node to an existing node identified by specified key. It optionally
@@ -392,12 +388,12 @@ class TreeViewController {
     Node<T> newNode, {
     Node? parent,
     int? index,
-    InsertMode mode: InsertMode.append,
+    InsertMode mode = InsertMode.append,
   }) {
-    List<Node> __children = parent == null ? this.children : parent.children;
+    final List<Node> __children = parent == null ? children : parent.children;
     return __children.map((Node child) {
       if (child.key == key) {
-        List<Node> _children = child.children.toList(growable: true);
+        final List<Node> _children = child.children.toList(growable: true);
         if (mode == InsertMode.prepend) {
           _children.insert(0, newNode);
         } else if (mode == InsertMode.insert) {
@@ -423,7 +419,7 @@ class TreeViewController {
   /// Updates an existing node identified by specified key. This method
   /// returns a new list with the updated node.
   List<Node> updateNode<T>(String key, Node<T> newNode, {Node? parent}) {
-    List<Node> _children = parent == null ? this.children : parent.children;
+    final List<Node> _children = parent == null ? children : parent.children;
     return _children.map((Node child) {
       if (child.key == key) {
         return newNode;
@@ -445,18 +441,18 @@ class TreeViewController {
   /// Toggles an existing node identified by specified key. This method
   /// returns a new list with the specified node toggled.
   List<Node> toggleNode<T>(String key, {Node? parent}) {
-    Node<T>? _node = getNode<T>(key, parent: parent);
+    final Node<T>? _node = getNode<T>(key, parent: parent);
     return updateNode<T>(key, _node!.copyWith(expanded: !_node.expanded));
   }
 
   /// Deletes an existing node identified by specified key. This method
   /// returns a new list with the specified node removed.
   List<Node> deleteNode<T>(String key, {Node? parent}) {
-    List<Node> _children = parent == null ? this.children : parent.children;
-    List<Node<T>> _filteredChildren = [];
-    Iterator iter = _children.iterator;
+    final List<Node> _children = parent == null ? children : parent.children;
+    final List<Node<T>> _filteredChildren = [];
+    final Iterator iter = _children.iterator;
     while (iter.moveNext()) {
-      Node<T> child = iter.current;
+      final Node<T> child = iter.current;
       if (child.key != key) {
         if (child.isParent) {
           _filteredChildren.add(child.copyWith(
@@ -472,7 +468,7 @@ class TreeViewController {
 
   /// Get the current selected node. Returns null if there is no selectedKey
   Node? get selectedNode {
-    return this.selectedKey!.isEmpty ? null : getNode(this.selectedKey!);
+    return selectedKey!.isEmpty ? null : getNode(selectedKey!);
   }
 
   /// Map representation of this object
